@@ -1,0 +1,21 @@
+{
+  "name": "dz-7-layered-tasks-api",
+  "version": "1.0.0",
+  "description": "ДЗ #7: Продвинутый Fastify + Слоённая архитектура",
+  "type": "module",
+  "scripts": {
+    "before": "node before/server.js",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "demo": "node src/demo-without-http.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.1",
+    "dotenv": "^16.5.0",
+    "fastify": "^5.3.3",
+    "zod": "^3.25.28"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.0.0"
+  }
+}

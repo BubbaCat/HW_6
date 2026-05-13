@@ -1,0 +1,344 @@
+{
+	"info": {
+		"name": "Tasks API — DZ #7",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Tasks CRUD",
+			"item": [
+				{
+					"name": "Create Task",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Изучить слоённую архитектуру\",\n  \"description\": \"Разобрать Controller/Service/Repository\",\n  \"priority\": \"high\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/api/tasks", "host": ["{{baseUrl}}"], "path": ["api", "tasks"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => {",
+									"  pm.response.to.have.status(201);",
+									"});",
+									"pm.test('Body has id and fields', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.id).to.be.a('string');",
+									"  pm.expect(json.title).to.eql('Изучить слоённую архитектуру');",
+									"  pm.expect(json.status).to.eql('todo');",
+									"  pm.expect(json.priority).to.eql('high');",
+									"  pm.expect(json.createdAt).to.be.a('string');",
+									"});",
+									"pm.collectionVariables.set('taskId', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "List Tasks",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/api/tasks", "host": ["{{baseUrl}}"], "path": ["api", "tasks"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Response has pagination', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.items).to.be.an('array');",
+									"  pm.expect(json.total).to.be.a('number');",
+									"  pm.expect(json.page).to.be.a('number');",
+									"  pm.expect(json.limit).to.be.a('number');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "List Tasks — Filtered",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/api/tasks?priority=high&status=todo&page=1&limit=5", "host": ["{{baseUrl}}"], "path": ["api", "tasks"], "query": [
+							{ "key": "priority", "value": "high" },
+							{ "key": "status", "value": "todo" },
+							{ "key": "page", "value": "1" },
+							{ "key": "limit", "value": "5" }
+						]}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Filters work', () => {",
+									"  const json = pm.response.json();",
+									"  json.items.forEach(item => {",
+									"    pm.expect(item.priority).to.eql('high');",
+									"    pm.expect(item.status).to.eql('todo');",
+									"  });",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Task by ID",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/api/tasks/{{taskId}}", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "{{taskId}}"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Body has id', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.id).to.eql(pm.collectionVariables.get('taskId'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Update Task",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"in_progress\",\n  \"description\": \"Обновлённое описание\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/api/tasks/{{taskId}}", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "{{taskId}}"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"  pm.response.to.have.status(200);",
+									"});",
+									"pm.test('Fields updated', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.status).to.eql('in_progress');",
+									"  pm.expect(json.description).to.eql('Обновлённое описание');",
+									"  pm.expect(json.updatedAt).to.be.a('string');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Delete Task",
+					"request": {
+						"method": "DELETE",
+						"url": { "raw": "{{baseUrl}}/api/tasks/{{taskId}}", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "{{taskId}}"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 204', () => {",
+									"  pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Validation",
+			"item": [
+				{
+					"name": "Create — empty body",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{}" },
+						"url": { "raw": "{{baseUrl}}/api/tasks", "host": ["{{baseUrl}}"], "path": ["api", "tasks"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => {",
+									"  pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Error message mentions title', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.error).to.include('title');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Create — title too long",
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/api/tasks", "host": ["{{baseUrl}}"], "path": ["api", "tasks"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => {",
+									"  pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Error message', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.error).to.be.a('string');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get — invalid ID format",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/api/tasks/abc", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "abc"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => {",
+									"  pm.response.to.have.status(400);",
+									"});",
+									"pm.test('Error mentions ID', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.error).to.include('ID');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Error Handling",
+			"item": [
+				{
+					"name": "Get — not found",
+					"request": {
+						"method": "GET",
+						"url": { "raw": "{{baseUrl}}/api/tasks/99999", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "99999"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => {",
+									"  pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Error message', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.error).to.eql('Task not found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Delete — not found",
+					"request": {
+						"method": "DELETE",
+						"url": { "raw": "{{baseUrl}}/api/tasks/99999", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "99999"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => {",
+									"  pm.response.to.have.status(404);",
+									"});",
+									"pm.test('Error message', () => {",
+									"  const json = pm.response.json();",
+									"  pm.expect(json.error).to.eql('Task not found');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Update — not found",
+					"request": {
+						"method": "PATCH",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{ \"title\": \"Updated\" }" },
+						"url": { "raw": "{{baseUrl}}/api/tasks/99999", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "99999"] }
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => {",
+									"  pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:3000" },
+		{ "key": "taskId", "value": "" }
+	]
+}
